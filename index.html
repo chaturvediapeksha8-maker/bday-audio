@@ -21,23 +21,77 @@
       min-height: 100vh;
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at top, #fff6ea, var(--bg));
+      background:
+        radial-gradient(circle at 15% 15%, #ffe9d6 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, #f7d6d0 0%, transparent 40%),
+        var(--bg);
       color: var(--ink);
       font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
       padding: 20px;
+      overflow-x: hidden;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
     }
 
     .stage {
       width: 100%;
-      max-width: 440px;
+      max-width: 450px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 28px;
       padding: 32px 24px;
-      box-shadow: 0 20px 50px rgba(43, 33, 27, 0.08);
+      box-shadow: 0 24px 60px rgba(43, 33, 27, 0.1);
       text-align: center;
       position: relative;
-      overflow: hidden;
+      z-index: 5;
+    }
+
+    .bunting {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .bunting i {
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 18px solid var(--accent-soft);
+      display: inline-block;
+      transform-origin: top center;
+      animation: sway 2.8s ease-in-out infinite;
+    }
+    .bunting i:nth-child(2n) { border-top-color: #f6dca6; animation-delay: -0.6s; }
+    .bunting i:nth-child(3n) { border-top-color: #e49b8d; animation-delay: -1.2s; }
+
+    @keyframes sway {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .doodle {
+      position: absolute;
+      font-size: 0.95rem;
+      color: var(--accent);
+      opacity: 0.55;
+      pointer-events: none;
+      animation: floaty 3.6s ease-in-out infinite;
+    }
+    .doodle.tl { top: 56px; left: 20px; }
+    .doodle.tr { top: 64px; right: 22px; animation-delay: -1.1s; }
+    .doodle.bl { bottom: 20px; left: 22px; animation-delay: -2.2s; }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
     }
 
     .screen { display: none; animation: fadeIn 0.35s ease; }
@@ -48,11 +102,12 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Screen 1: Only the play button */
     .play-wrap {
-      min-height: 300px;
+      min-height: 270px;
       display: grid;
       place-items: center;
+      gap: 12px;
+      align-content: center;
     }
 
     .play-btn {
@@ -60,43 +115,24 @@
       height: 124px;
       border-radius: 999px;
       border: none;
-      background: var(--accent);
+      background: linear-gradient(145deg, #d87969, var(--accent));
       color: #fff;
       font-size: 2.2rem;
       cursor: pointer;
-      box-shadow: 0 14px 30px rgba(201, 106, 91, 0.35);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 14px 32px rgba(201, 106, 91, 0.38);
+      transition: transform 0.18s ease;
       display: grid;
       place-items: center;
     }
-
     .play-btn:hover { transform: scale(1.06); }
-    .play-btn:active { transform: scale(0.96); }
     .play-btn span { margin-left: 6px; }
-
-    /* Shared controls */
-    .btn {
-      margin-top: 18px;
-      border: none;
-      background: var(--ink);
-      color: #fff;
-      padding: 12px 22px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: opacity 0.18s ease, transform 0.18s ease;
-    }
-    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
-    .btn.secondary {
-      background: var(--accent-soft);
-      color: var(--ink);
-      margin-left: 8px;
-    }
+    .tap-note { font-size: 0.82rem; color: var(--muted); letter-spacing: 0.04em; }
 
     .audio-pill {
       position: fixed;
       top: 14px;
       right: 14px;
+      z-index: 30;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--ink);
@@ -105,14 +141,53 @@
       font-size: 0.85rem;
       cursor: pointer;
       display: none;
+      align-items: center;
+      gap: 8px;
     }
-    .audio-pill.visible { display: inline-flex; align-items: center; gap: 6px; }
+    .audio-pill.visible { display: inline-flex; }
 
-    /* Screen 2: Scratch card */
+    .bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .bars span {
+      width: 3px;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      animation: eq 0.8s ease-in-out infinite;
+    }
+    .bars span:nth-child(2) { animation-delay: 0.2s; }
+    .bars span:nth-child(3) { animation-delay: 0.4s; }
+    .paused .bars span { animation: none; height: 4px; opacity: 0.45; }
+
+    @keyframes eq {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    .btn {
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn.secondary {
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+
     .scratch-box {
       position: relative;
       width: 100%;
-      height: 220px;
+      height: 225px;
       border-radius: 20px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -136,15 +211,13 @@
       z-index: 2;
       touch-action: none;
       cursor: crosshair;
+      transition: opacity 0.45s ease;
     }
+    canvas#scratchCanvas.done { opacity: 0; pointer-events: none; }
 
-    .hint {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 10px;
-    }
+    .hint { font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+    .scratch-actions { display: flex; justify-content: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 
-    /* Screen 3: Invite */
     .eyebrow {
       font-size: 0.8rem;
       letter-spacing: 0.14em;
@@ -154,62 +227,133 @@
     }
     h1 { font-size: 1.9rem; margin-top: 8px; line-height: 1.2; }
     .invite-copy {
-      margin-top: 14px;
+      margin-top: 12px;
       color: var(--muted);
       line-height: 1.6;
       font-size: 1rem;
     }
+    .listener-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #fdf3ea;
+      border: 1px dashed var(--border);
+      font-size: 0.95rem;
+      color: var(--ink);
+      font-style: italic;
+    }
     .date-chip {
       display: inline-block;
-      margin-top: 18px;
+      margin-top: 16px;
       padding: 10px 18px;
       border-radius: 16px;
       background: var(--accent-soft);
       font-weight: 700;
       font-size: 1rem;
     }
-    .rsvp-msg {
+
+    /* Moving Yes/No arena */
+    .choice-arena {
+      position: relative;
+      width: 100%;
+      height: 112px;
+      margin-top: 16px;
+      border-radius: 20px;
+      background: #fbf4ec;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    #yesBtn { position: relative; z-index: 2; }
+    #noBtn {
+      position: relative;
+      z-index: 2;
+      transition: left 0.22s ease, top 0.22s ease, transform 0.16s ease;
+    }
+    #noBtn.dodging { position: absolute; left: 58%; top: 56%; }
+
+    .surprise-box {
+      display: none;
       margin-top: 14px;
-      min-height: 24px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: #fff1ec;
+      border: 1px solid var(--accent-soft);
+      animation: fadeIn 0.35s ease;
+    }
+    .surprise-box.open { display: block; }
+    .surprise-title { font-weight: 700; color: var(--accent); font-size: 1rem; }
+    .surprise-copy { font-size: 0.92rem; color: var(--muted); margin-top: 4px; }
+
+    .rsvp-msg {
+      margin-top: 12px;
+      min-height: 22px;
       font-weight: 600;
       color: var(--accent);
+      font-size: 0.92rem;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <button id="audioToggle" class="audio-pill" type="button" aria-label="Toggle music">Pause song</button>
+  <canvas id="confettiCanvas"></canvas>
 
-  <!-- Replace src with a direct MP3/WAV URL you host (e.g. GitHub repo, Dropbox direct link, or Catbox/Cloudinary) -->
-  <audio id="bgAudio" loop preload="auto">
-    <source src="./bdayaudio.mp3" type="audio/mpeg" />
-  </audio>
+  <button id="audioToggle" class="audio-pill" type="button" aria-label="Toggle music">
+    <span class="bars"><span></span><span></span><span></span></span>
+    <span id="audioLabel">Pause song</span>
+  </button>
+
+  <audio id="bgAudio" loop preload="auto" src="./bdayaudio.mp3"></audio>
 
   <main class="stage">
-    <!-- Page 1: Only the play button -->
+    <div class="bunting" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <span class="doodle tl" aria-hidden="true">✦</span>
+    <span class="doodle tr" aria-hidden="true">♡</span>
+    <span class="doodle bl" aria-hidden="true">✦</span>
+
+    <!-- Page 1 -->
     <section id="screen-play" class="screen active">
       <div class="play-wrap">
         <button id="startBtn" class="play-btn" type="button" aria-label="Play song and enter">
           <span>&#9654;</span>
         </button>
+        <p class="tap-note">tap to start</p>
       </div>
     </section>
 
-    <!-- Page 2: Scratch card with cake -->
+    <!-- Page 2 -->
     <section id="screen-scratch" class="screen">
       <div class="eyebrow">Scratch to reveal</div>
       <div class="scratch-box">
         <div class="prize">
-          <div class="cake-emoji">&#127874;</div>
+          <div id="cakeIcon" class="cake-emoji">&#127874;</div>
           <div class="prize-title">Make a wish, Aru</div>
           <div class="prize-sub">Still the same boy who lives inside you.</div>
         </div>
         <canvas id="scratchCanvas"></canvas>
       </div>
       <p id="scratchHint" class="hint">Rub with your finger or mouse</p>
-      <button id="toInviteBtn" class="btn" type="button">Next</button>
+      <div class="scratch-actions">
+        <button id="wishBtn" class="btn secondary" type="button">Blow out candle</button>
+        <button id="toInviteBtn" class="btn" type="button">Next</button>
+      </div>
     </section>
 
-    <!-- Page 3: Birthday invite -->
+    <!-- Page 3 -->
     <section id="screen-invite" class="screen">
       <div class="eyebrow">You're invited</div>
       <h1>Celebrate with me?</h1>
@@ -217,22 +361,37 @@
         No big speeches—just good food, our usual banter, and a quiet moment for you.
         Let me take you out for your birthday.
       </p>
+      <p class="listener-note">Thank you for being the best listener, betu.</p>
       <div class="date-chip">January 15</div>
-      <div>
-        <button id="yesBtn" class="btn" type="button">I'm in</button>
-        <button id="maybeBtn" class="btn secondary" type="button">Pick the spot</button>
+
+      <div id="choiceArena" class="choice-arena">
+        <button id="yesBtn" class="btn" type="button">Yes</button>
+        <button id="noBtn" class="btn secondary" type="button">No</button>
       </div>
+
+      <div id="surpriseBox" class="surprise-box">
+        <div class="surprise-title">Surprise unlocked</div>
+        <p class="surprise-copy">Dessert is on me + one unskippable hug on January 15.</p>
+      </div>
+
       <p id="rsvpMsg" class="rsvp-msg"></p>
+      <button id="replayScratchBtn" class="link-btn" type="button">Scratch the cake again</button>
     </section>
   </main>
 
   <script>
     const audio = document.getElementById("bgAudio");
     const audioToggle = document.getElementById("audioToggle");
+    const audioLabel = document.getElementById("audioLabel");
     const startBtn = document.getElementById("startBtn");
     const toInviteBtn = document.getElementById("toInviteBtn");
+    const wishBtn = document.getElementById("wishBtn");
+    const cakeIcon = document.getElementById("cakeIcon");
+    const replayScratchBtn = document.getElementById("replayScratchBtn");
+    const choiceArena = document.getElementById("choiceArena");
     const yesBtn = document.getElementById("yesBtn");
-    const maybeBtn = document.getElementById("maybeBtn");
+    const noBtn = document.getElementById("noBtn");
+    const surpriseBox = document.getElementById("surpriseBox");
     const rsvpMsg = document.getElementById("rsvpMsg");
 
     const screens = {
@@ -247,92 +406,187 @@
       if (name === "scratch") initScratchCard();
     }
 
+    function syncAudioUI() {
+      const isPaused = audio.paused;
+      audioToggle.classList.toggle("paused", isPaused);
+      audioLabel.textContent = isPaused ? "Play song" : "Pause song";
+    }
+
     startBtn.addEventListener("click", async () => {
-      try {
-        await audio.play();
-        audioToggle.textContent = "Pause song";
-      } catch (err) {
-        // Fallback if placeholder URL isn't set yet
-        audioToggle.textContent = "No audio set";
-      }
+      try { await audio.play(); } catch {}
+      syncAudioUI();
       audioToggle.classList.add("visible");
+      launchConfetti(60);
       showScreen("scratch");
     });
 
     audioToggle.addEventListener("click", async () => {
       if (audio.paused) {
-        try {
-          await audio.play();
-          audioToggle.textContent = "Pause song";
-        } catch {
-          audioToggle.textContent = "No audio set";
-        }
+        try { await audio.play(); } catch {}
       } else {
         audio.pause();
-        audioToggle.textContent = "Play song";
       }
+      syncAudioUI();
     });
 
-    // Scratch card setup
-    let scratchInitialized = false;
-    function initScratchCard() {
-      if (scratchInitialized) return;
-      scratchInitialized = true;
+    wishBtn.addEventListener("click", () => {
+      cakeIcon.textContent = "✨";
+      wishBtn.textContent = "Wish sent";
+      launchConfetti(85);
+    });
 
-      const canvas = document.getElementById("scratchCanvas");
-      const ctx = canvas.getContext("2d");
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      ctx.scale(dpr, dpr);
-
-      const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
-      grad.addColorStop(0, "#d8b4a6");
+    let scratchCanvas, scratchCtx, scratchRect, scratchDpr;
+    function drawFoil() {
+      const grad = scratchCtx.createLinearGradient(0, 0, scratchRect.width, scratchRect.height);
+      grad.addColorStop(0, "#e2beb0");
       grad.addColorStop(1, "#c96a5b");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, rect.width, rect.height);
+      scratchCtx.globalCompositeOperation = "source-over";
+      scratchCtx.fillStyle = grad;
+      scratchCtx.fillRect(0, 0, scratchRect.width, scratchRect.height);
+      scratchCtx.fillStyle = "#fffaf3";
+      scratchCtx.font = "700 18px sans-serif";
+      scratchCtx.textAlign = "center";
+      scratchCtx.fillText("Scratch the cake cover", scratchRect.width / 2, scratchRect.height / 2 + 6);
+      scratchCanvas.classList.remove("done");
+    }
 
-      ctx.fillStyle = "#fffaf3";
-      ctx.font = "700 18px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("Scratch the cake cover", rect.width / 2, rect.height / 2 + 6);
+    function initScratchCard() {
+      scratchCanvas = document.getElementById("scratchCanvas");
+      scratchCtx = scratchCanvas.getContext("2d");
+      scratchRect = scratchCanvas.getBoundingClientRect();
+      scratchDpr = window.devicePixelRatio || 1;
+      scratchCanvas.width = scratchRect.width * scratchDpr;
+      scratchCanvas.height = scratchRect.height * scratchDpr;
+      scratchCtx.setTransform(scratchDpr, 0, 0, scratchDpr, 0, 0);
+      drawFoil();
+
+      if (scratchCanvas.dataset.bound) return;
+      scratchCanvas.dataset.bound = "1";
 
       let drawing = false;
+      let strokes = 0;
 
       function getPos(e) {
-        const r = canvas.getBoundingClientRect();
-        const point = e.touches ? e.touches[0] : e;
-        return { x: point.clientX - r.left, y: point.clientY - r.top };
+        const r = scratchCanvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - r.left, y: pt.clientY - r.top };
       }
 
       function scratch(e) {
         if (!drawing) return;
         e.preventDefault();
         const { x, y } = getPos(e);
-        ctx.globalCompositeOperation = "destination-out";
-        ctx.beginPath();
-        ctx.arc(x, y, 24, 0, Math.PI * 2);
-        ctx.fill();
+        scratchCtx.globalCompositeOperation = "destination-out";
+        scratchCtx.beginPath();
+        scratchCtx.arc(x, y, 26, 0, Math.PI * 2);
+        scratchCtx.fill();
+        strokes += 1;
+        if (strokes === 28) {
+          scratchCanvas.classList.add("done");
+          launchConfetti(80);
+        }
       }
 
-      canvas.addEventListener("pointerdown", (e) => { drawing = true; scratch(e); });
-      canvas.addEventListener("pointermove", scratch);
+      scratchCanvas.addEventListener("pointerdown", (e) => { drawing = true; strokes = 0; scratch(e); });
+      scratchCanvas.addEventListener("pointermove", scratch);
       window.addEventListener("pointerup", () => { drawing = false; });
-      canvas.addEventListener("touchstart", (e) => { drawing = true; scratch(e); }, { passive: false });
-      canvas.addEventListener("touchmove", scratch, { passive: false });
+      scratchCanvas.addEventListener("touchstart", (e) => { drawing = true; strokes = 0; scratch(e); }, { passive: false });
+      scratchCanvas.addEventListener("touchmove", scratch, { passive: false });
       window.addEventListener("touchend", () => { drawing = false; });
     }
 
+    replayScratchBtn.addEventListener("click", () => {
+      cakeIcon.textContent = "🎂";
+      wishBtn.textContent = "Blow out candle";
+      showScreen("scratch");
+    });
+
     toInviteBtn.addEventListener("click", () => showScreen("invite"));
 
-    yesBtn.addEventListener("click", () => {
-      rsvpMsg.textContent = "Locked in for January 15.";
+    // Dodging "No" button
+    let dodges = 0;
+    const noLines = ["Nice try", "Nope, not allowed", "Try the other one", "Still January 15"];
+
+    function dodgeNo(e) {
+      e.preventDefault();
+      noBtn.classList.add("dodging");
+      const arenaRect = choiceArena.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const maxX = Math.max(8, arenaRect.width - btnRect.width - 10);
+      const maxY = Math.max(8, arenaRect.height - btnRect.height - 10);
+
+      const nextX = Math.floor(Math.random() * maxX);
+      const nextY = Math.floor(Math.random() * maxY);
+      noBtn.style.left = `${nextX}px`;
+      noBtn.style.top = `${nextY}px`;
+
+      rsvpMsg.textContent = noLines[dodges % noLines.length];
+      dodges += 1;
+    }
+
+    noBtn.addEventListener("pointerenter", dodgeNo);
+    noBtn.addEventListener("touchstart", dodgeNo, { passive: false });
+    noBtn.addEventListener("click", dodgeNo);
+
+    yesBtn.addEventListener("click", async () => {
+      launchConfetti(140);
+      surpriseBox.classList.add("open");
+      const msg = "Locked in for January 15.";
+      rsvpMsg.textContent = msg;
+      try {
+        await navigator.clipboard.writeText("Yes! Locked in for January 15.");
+        rsvpMsg.textContent = msg + " (Copied RSVP)";
+      } catch {}
     });
 
-    maybeBtn.addEventListener("click", () => {
-      rsvpMsg.textContent = "Send me your top two places.";
-    });
+    // Lightweight confetti
+    const cCanvas = document.getElementById("confettiCanvas");
+    const cCtx = cCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeConfetti() {
+      cCanvas.width = window.innerWidth;
+      cCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti(count = 80) {
+      const colors = ["#c96a5b", "#d9a441", "#f2a59b", "#8fb996", "#f6dca6"];
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: Math.random() * cCanvas.width,
+          y: -15 - Math.random() * 120,
+          w: 6 + Math.random() * 6,
+          h: 4 + Math.random() * 5,
+          vx: (Math.random() - 0.5) * 3,
+          vy: 2 + Math.random() * 3.5,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.2,
+          color: colors[i % colors.length],
+          life: 140 + Math.random() * 60,
+        });
+      }
+    }
+
+    function tickConfetti() {
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      particles = particles.filter((p) => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.life -= 1;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      }
+      requestAnimationFrame(tickConfetti);
+    }
+    tickConfetti();
   </script>
 </body>
 </html>
