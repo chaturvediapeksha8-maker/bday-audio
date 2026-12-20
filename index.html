@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, Aru</title>
+  <style>
+    :root {
+      --bg: #f6efe6;
+      --card: #fffaf3;
+      --ink: #2b211b;
+      --muted: #6e5e54;
+      --accent: #c96a5b;
+      --accent-soft: #f2d5cf;
+      --border: #e5d7c6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at top, #fff6ea, var(--bg));
+      color: var(--ink);
+      font-family: ui-rounded, "Segoe UI", system-ui, -apple-system, sans-serif;
+      padding: 20px;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 50px rgba(43, 33, 27, 0.08);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen { display: none; animation: fadeIn 0.35s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Screen 1: Only the play button */
+    .play-wrap {
+      min-height: 300px;
+      display: grid;
+      place-items: center;
+    }
+
+    .play-btn {
+      width: 124px;
+      height: 124px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 2.2rem;
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(201, 106, 91, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      display: grid;
+      place-items: center;
+    }
+
+    .play-btn:hover { transform: scale(1.06); }
+    .play-btn:active { transform: scale(0.96); }
+    .play-btn span { margin-left: 6px; }
+
+    /* Shared controls */
+    .btn {
+      margin-top: 18px;
+      border: none;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn.secondary {
+      background: var(--accent-soft);
+      color: var(--ink);
+      margin-left: 8px;
+    }
+
+    .audio-pill {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: none;
+    }
+    .audio-pill.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Screen 2: Scratch card */
+    .scratch-box {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 12px;
+      background: #fff3e2;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .prize { z-index: 1; }
+    .cake-emoji { font-size: 4rem; line-height: 1.1; }
+    .prize-title { font-size: 1.25rem; font-weight: 700; margin-top: 6px; }
+    .prize-sub { font-size: 0.92rem; color: var(--muted); margin-top: 4px; }
+
+    canvas#scratchCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* Screen 3: Invite */
+    .eyebrow {
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 { font-size: 1.9rem; margin-top: 8px; line-height: 1.2; }
+    .invite-copy {
+      margin-top: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+    .date-chip {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .rsvp-msg {
+      margin-top: 14px;
+      min-height: 24px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <button id="audioToggle" class="audio-pill" type="button" aria-label="Toggle music">Pause song</button>
+
+  <!-- Replace src with a direct MP3/WAV URL you host (e.g. GitHub repo, Dropbox direct link, or Catbox/Cloudinary) -->
+  <audio id="bgAudio" loop preload="auto">
+    <source src="./bdayaudio.mp3" type="audio/mpeg" />
+  </audio>
+
+  <main class="stage">
+    <!-- Page 1: Only the play button -->
+    <section id="screen-play" class="screen active">
+      <div class="play-wrap">
+        <button id="startBtn" class="play-btn" type="button" aria-label="Play song and enter">
+          <span>&#9654;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Page 2: Scratch card with cake -->
+    <section id="screen-scratch" class="screen">
+      <div class="eyebrow">Scratch to reveal</div>
+      <div class="scratch-box">
+        <div class="prize">
+          <div class="cake-emoji">&#127874;</div>
+          <div class="prize-title">Make a wish, Aru</div>
+          <div class="prize-sub">Still the same boy who lives inside you.</div>
+        </div>
+        <canvas id="scratchCanvas"></canvas>
+      </div>
+      <p id="scratchHint" class="hint">Rub with your finger or mouse</p>
+      <button id="toInviteBtn" class="btn" type="button">Next</button>
+    </section>
+
+    <!-- Page 3: Birthday invite -->
+    <section id="screen-invite" class="screen">
+      <div class="eyebrow">You're invited</div>
+      <h1>Celebrate with me?</h1>
+      <p class="invite-copy">
+        No big speeches—just good food, our usual banter, and a quiet moment for you.
+        Let me take you out for your birthday.
+      </p>
+      <div class="date-chip">January 15</div>
+      <div>
+        <button id="yesBtn" class="btn" type="button">I'm in</button>
+        <button id="maybeBtn" class="btn secondary" type="button">Pick the spot</button>
+      </div>
+      <p id="rsvpMsg" class="rsvp-msg"></p>
+    </section>
+  </main>
+
+  <script>
+    const audio = document.getElementById("bgAudio");
+    const audioToggle = document.getElementById("audioToggle");
+    const startBtn = document.getElementById("startBtn");
+    const toInviteBtn = document.getElementById("toInviteBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const maybeBtn = document.getElementById("maybeBtn");
+    const rsvpMsg = document.getElementById("rsvpMsg");
+
+    const screens = {
+      play: document.getElementById("screen-play"),
+      scratch: document.getElementById("screen-scratch"),
+      invite: document.getElementById("screen-invite"),
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach((el) => el.classList.remove("active"));
+      screens[name].classList.add("active");
+      if (name === "scratch") initScratchCard();
+    }
+
+    startBtn.addEventListener("click", async () => {
+      try {
+        await audio.play();
+        audioToggle.textContent = "Pause song";
+      } catch (err) {
+        // Fallback if placeholder URL isn't set yet
+        audioToggle.textContent = "No audio set";
+      }
+      audioToggle.classList.add("visible");
+      showScreen("scratch");
+    });
+
+    audioToggle.addEventListener("click", async () => {
+      if (audio.paused) {
+        try {
+          await audio.play();
+          audioToggle.textContent = "Pause song";
+        } catch {
+          audioToggle.textContent = "No audio set";
+        }
+      } else {
+        audio.pause();
+        audioToggle.textContent = "Play song";
+      }
+    });
+
+    // Scratch card setup
+    let scratchInitialized = false;
+    function initScratchCard() {
+      if (scratchInitialized) return;
+      scratchInitialized = true;
+
+      const canvas = document.getElementById("scratchCanvas");
+      const ctx = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+      grad.addColorStop(0, "#d8b4a6");
+      grad.addColorStop(1, "#c96a5b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      ctx.fillStyle = "#fffaf3";
+      ctx.font = "700 18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Scratch the cake cover", rect.width / 2, rect.height / 2 + 6);
+
+      let drawing = false;
+
+      function getPos(e) {
+        const r = canvas.getBoundingClientRect();
+        const point = e.touches ? e.touches[0] : e;
+        return { x: point.clientX - r.left, y: point.clientY - r.top };
+      }
+
+      function scratch(e) {
+        if (!drawing) return;
+        e.preventDefault();
+        const { x, y } = getPos(e);
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 24, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      canvas.addEventListener("pointerdown", (e) => { drawing = true; scratch(e); });
+      canvas.addEventListener("pointermove", scratch);
+      window.addEventListener("pointerup", () => { drawing = false; });
+      canvas.addEventListener("touchstart", (e) => { drawing = true; scratch(e); }, { passive: false });
+      canvas.addEventListener("touchmove", scratch, { passive: false });
+      window.addEventListener("touchend", () => { drawing = false; });
+    }
+
+    toInviteBtn.addEventListener("click", () => showScreen("invite"));
+
+    yesBtn.addEventListener("click", () => {
+      rsvpMsg.textContent = "Locked in for January 15.";
+    });
+
+    maybeBtn.addEventListener("click", () => {
+      rsvpMsg.textContent = "Send me your top two places.";
+    });
+  </script>
+</body>
+</html>
